@@ -88,8 +88,19 @@ def fixed_backoff():
 def device(client=None, link=None, clock=None, **options):
     bank = ActuatorBank({"WATER_PUMP": Actuator("Water pump", 19)})
     link = link or FakeLink()
-    return Device(FakeSensors(), bank, FakeScreen(), client, link, 30, clock=clock, host="mqtt.smartpot.app",
-                  backoff=fixed_backoff(), wifi_backoff=fixed_backoff(), **options)
+    return Device(
+        FakeSensors(),
+        bank,
+        FakeScreen(),
+        client,
+        link,
+        30,
+        clock=clock,
+        host="mqtt.smartpot.app",
+        backoff=fixed_backoff(),
+        wifi_backoff=fixed_backoff(),
+        **options,
+    )
 
 
 def test_measures_and_shows_readings_without_a_broker():

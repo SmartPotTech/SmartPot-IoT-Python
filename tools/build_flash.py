@@ -42,7 +42,7 @@ def find_partition(firmware, label):
     """Returns (offset, size) of a partition from the table embedded in the MicroPython image."""
     start = PARTITION_TABLE_OFFSET - FIRMWARE_OFFSET
     for index in range(start, start + 0xC00, 32):
-        entry = firmware[index:index + 32]
+        entry = firmware[index : index + 32]
         if entry[:2] != PARTITION_MAGIC:
             break
         name = entry[12:28].rstrip(b"\0").decode()
@@ -55,8 +55,10 @@ def firmware_files(source):
     """Files that go to the board: the modules of fs/ and config.json."""
     config = source / "config.json"
     if not config.exists():
-        raise SystemExit("Missing fs/config.json: copy config.example.json or the block from the SmartPot connection "
-                         "guide (it is the same file the Rust firmware uses)")
+        raise SystemExit(
+            "Missing fs/config.json: copy config.example.json or the block from the SmartPot connection "
+            "guide (it is the same file the Rust firmware uses)"
+        )
     try:
         json.loads(config.read_text(encoding="utf-8"))
     except ValueError as error:
@@ -69,9 +71,17 @@ def firmware_files(source):
 
 
 def filesystem(size, context=None):
-    return LittleFS(context=context, block_size=4096, block_count=size // 4096, read_size=LFS_READ_SIZE,
-                    prog_size=LFS_PROG_SIZE, cache_size=LFS_CACHE_SIZE, lookahead_size=LFS_LOOKAHEAD,
-                    block_cycles=100, mount=context is not None)
+    return LittleFS(
+        context=context,
+        block_size=4096,
+        block_count=size // 4096,
+        read_size=LFS_READ_SIZE,
+        prog_size=LFS_PROG_SIZE,
+        cache_size=LFS_CACHE_SIZE,
+        lookahead_size=LFS_LOOKAHEAD,
+        block_cycles=100,
+        mount=context is not None,
+    )
 
 
 def littlefs_image(files, size):
@@ -125,8 +135,11 @@ def main(argv=None):
         "extra_esptool_args": {"chip": "esp32"},
     }
     (args.output / "flasher_args.json").write_text(json.dumps(flasher_args, indent=2) + "\n", encoding="utf-8")
-    print("Flash image ready: {} at 0x{:x} and LittleFS ({} files) at 0x{:x}".format(
-        args.firmware.name, FIRMWARE_OFFSET, len(files), offset))
+    print(
+        "Flash image ready: {} at 0x{:x} and LittleFS ({} files) at 0x{:x}".format(
+            args.firmware.name, FIRMWARE_OFFSET, len(files), offset
+        )
+    )
     print("Files: " + ", ".join(sorted(files)))
     return 0
 

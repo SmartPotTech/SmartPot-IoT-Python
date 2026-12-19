@@ -61,7 +61,10 @@ def test_command_rejections_match_the_rust_firmware(case):
 def test_accepted_commands_match_the_rust_firmware(case):
     command = validate_command(case["payload"])[0]
     assert (command["actuator"], command["action"], command["durationSeconds"]) == (
-        case["actuator"], case["action"], case["durationSeconds"])
+        case["actuator"],
+        case["action"],
+        case["durationSeconds"],
+    )
 
 
 def test_console_messages_match_the_rust_firmware():

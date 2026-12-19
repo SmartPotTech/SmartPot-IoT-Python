@@ -132,7 +132,7 @@ class FakeLcd:
 
     def putstr(self, text):
         row = self.rows[self.y]
-        self.rows[self.y] = (row[:self.x] + text + row[self.x + len(text):])[:self.cols]
+        self.rows[self.y] = (row[: self.x] + text + row[self.x + len(text) :])[: self.cols]
         self.x += len(text)
 
     def custom_char(self, location, charmap):
@@ -155,5 +155,13 @@ ntptime.settime = lambda: None
 i2c_lcd = types.ModuleType("i2c_lcd")
 i2c_lcd.I2cLcd = FakeLcd
 
-sys.modules.update({"machine": machine, "dht": dht, "umqtt": umqtt, "umqtt.simple": umqtt_simple,
-                    "ntptime": ntptime, "i2c_lcd": i2c_lcd})
+sys.modules.update(
+    {
+        "machine": machine,
+        "dht": dht,
+        "umqtt": umqtt,
+        "umqtt.simple": umqtt_simple,
+        "ntptime": ntptime,
+        "i2c_lcd": i2c_lcd,
+    }
+)

@@ -29,9 +29,16 @@ def example_config():
 
 
 def client(received=None, **overrides):
-    options = {"crop_id": CROP, "device_key": "secret-key", "host": "mqtt.smartpot.app", "port": 8883, "use_tls": False,
-               "ca_data": "", "on_command": (received.append if received is not None else lambda c: None),
-               "client_factory": FakeMQTTClient}
+    options = {
+        "crop_id": CROP,
+        "device_key": "secret-key",
+        "host": "mqtt.smartpot.app",
+        "port": 8883,
+        "use_tls": False,
+        "ca_data": "",
+        "on_command": (received.append if received is not None else lambda c: None),
+        "client_factory": FakeMQTTClient,
+    }
     options.update(overrides)
     return SmartPotClient(**options)
 
@@ -48,15 +55,19 @@ def test_telemetry_skips_missing_sensors_and_rounds():
 
 
 def test_telemetry_omits_non_finite_and_out_of_range_values():
-    payload = json.loads(telemetry_payload({
-        "temperature": float("nan"),
-        "humidity": float("inf"),
-        "brightness": -1.0,
-        "ph": 15.0,
-        "tds": True,
-        "atmosphere": 250.0,
-        "soilMoisture": 48.24,
-    }))
+    payload = json.loads(
+        telemetry_payload(
+            {
+                "temperature": float("nan"),
+                "humidity": float("inf"),
+                "brightness": -1.0,
+                "ph": 15.0,
+                "tds": True,
+                "atmosphere": 250.0,
+                "soilMoisture": 48.24,
+            }
+        )
+    )
     assert payload == {"soilMoisture": 48.2}
 
 
@@ -91,12 +102,23 @@ def test_commands_with_an_invalid_id_are_rejected(command_id):
     assert parse_command(json.dumps(command)) is None
 
 
-@pytest.mark.parametrize(("field", "value"), [
-    ("actuator", None), ("actuator", 7), ("actuator", ["FAN"]), ("actuator", {"id": "FAN"}),
-    ("actuator", ""), ("actuator", "   "),
-    ("action", None), ("action", 7), ("action", ["ACTIVATE"]), ("action", {"id": "ACTIVATE"}),
-    ("action", ""), ("action", "   "),
-])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("actuator", None),
+        ("actuator", 7),
+        ("actuator", ["FAN"]),
+        ("actuator", {"id": "FAN"}),
+        ("actuator", ""),
+        ("actuator", "   "),
+        ("action", None),
+        ("action", 7),
+        ("action", ["ACTIVATE"]),
+        ("action", {"id": "ACTIVATE"}),
+        ("action", ""),
+        ("action", "   "),
+    ],
+)
 def test_commands_with_an_invalid_actuator_or_action_are_rejected(field, value):
     command = {"id": "c1", "actuator": "FAN", "action": "ACTIVATE"}
     command[field] = value
@@ -120,12 +142,16 @@ def test_commands_accept_a_missing_or_api_range_duration():
 def test_invalid_commands_with_an_id_get_a_failed_ack_with_the_reason():
     smartpot = client([])
     smartpot.client.pending.append(
-        (b"topic", b'{"id": "c7", "actuator": "WATER_PUMP", "action": "ACTIVATE", "durationSeconds": -5}'))
+        (b"topic", b'{"id": "c7", "actuator": "WATER_PUMP", "action": "ACTIVATE", "durationSeconds": -5}')
+    )
     smartpot.poll()
     topic, message, _, qos = smartpot.client.published[-1]
     assert topic == f"smartpot/v1/{CROP}/commands/ack" and qos == 1
-    assert json.loads(message) == {"id": "c7", "status": "FAILED",
-                                   "message": "durationSeconds must be an integer between 1 and 3600"}
+    assert json.loads(message) == {
+        "id": "c7",
+        "status": "FAILED",
+        "message": "durationSeconds must be an integer between 1 and 3600",
+    }
 
 
 def test_capabilities_payload_follows_the_audit_schema():
@@ -164,8 +190,7 @@ def test_connect_announces_status_with_last_will_and_subscribes():
     assert mqtt.will == (f"smartpot/v1/{CROP}/status", b"offline", True, 1)
     assert (f"smartpot/v1/{CROP}/status", b"online", True, 1) in mqtt.published
     assert mqtt.subscriptions == [(f"smartpot/v1/{CROP}/commands", 1)]
-    assert mqtt.events == [("publish", f"smartpot/v1/{CROP}/status"),
-                           ("subscribe", f"smartpot/v1/{CROP}/commands")]
+    assert mqtt.events == [("publish", f"smartpot/v1/{CROP}/status"), ("subscribe", f"smartpot/v1/{CROP}/commands")]
 
 
 def test_connect_publishes_retained_capabilities_before_subscribing():
@@ -174,9 +199,11 @@ def test_connect_publishes_retained_capabilities_before_subscribing():
     assert smartpot.capabilities == capabilities.encode()
     smartpot.connect()
     mqtt = smartpot.client
-    assert mqtt.events == [("publish", f"smartpot/v1/{CROP}/status"),
-                           ("publish", f"smartpot/v1/{CROP}/capabilities"),
-                           ("subscribe", f"smartpot/v1/{CROP}/commands")]
+    assert mqtt.events == [
+        ("publish", f"smartpot/v1/{CROP}/status"),
+        ("publish", f"smartpot/v1/{CROP}/capabilities"),
+        ("subscribe", f"smartpot/v1/{CROP}/commands"),
+    ]
     assert mqtt.published[1] == (f"smartpot/v1/{CROP}/capabilities", capabilities.encode(), True, 1)
 
 
@@ -209,7 +236,10 @@ def test_micropython_1_22_receives_the_ca_through_ssl_params():
     smartpot = client(use_tls=True, ca_data=ca, client_factory=LegacyMQTTClient)
     assert smartpot.client.options["ssl"] is True
     assert smartpot.client.options["ssl_params"] == {
-        "server_hostname": "mqtt.smartpot.app", "cert_reqs": ssl.CERT_REQUIRED, "cadata": ssl.PEM_cert_to_DER_cert(ca)}
+        "server_hostname": "mqtt.smartpot.app",
+        "cert_reqs": ssl.CERT_REQUIRED,
+        "cadata": ssl.PEM_cert_to_DER_cert(ca),
+    }
 
 
 def test_without_the_ca_the_device_key_is_never_sent():
@@ -259,19 +289,25 @@ def test_a_broker_that_fails_verification_points_to_the_ca():
         smartpot.connect()
     assert connect_failure(failure.value, "mqtt.smartpot.app") == (
         "could not verify the broker (The certificate is not correctly signed by the trusted CA): "
-        "check the CA in config.json and the system clock")
+        "check the CA in config.json and the system clock"
+    )
 
 
-@pytest.mark.parametrize(("error", "reason"), [
-    (OSError(-202), "could not resolve mqtt.smartpot.app"),
-    (OSError(errno.ETIMEDOUT), "timed out"),
-    (OSError(errno.ECONNRESET), "connection reset"),
-    (OSError(-29312, "MBEDTLS_ERR_SSL_CONN_EOF"), "connection closed by the broker"),
-    (OSError(-9984, "MBEDTLS_ERR_X509_CERT_VERIFY_FAILED"),
-     "could not verify the broker (MBEDTLS_ERR_X509_CERT_VERIFY_FAILED): check the CA in config.json and the "
-     "system clock"),
-    (BrokerRefused(3), "broker refused the connection"),
-])
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (OSError(-202), "could not resolve mqtt.smartpot.app"),
+        (OSError(errno.ETIMEDOUT), "timed out"),
+        (OSError(errno.ECONNRESET), "connection reset"),
+        (OSError(-29312, "MBEDTLS_ERR_SSL_CONN_EOF"), "connection closed by the broker"),
+        (
+            OSError(-9984, "MBEDTLS_ERR_X509_CERT_VERIFY_FAILED"),
+            "could not verify the broker (MBEDTLS_ERR_X509_CERT_VERIFY_FAILED): check the CA in config.json and the "
+            "system clock",
+        ),
+        (BrokerRefused(3), "broker refused the connection"),
+    ],
+)
 def test_connection_failures_use_the_words_of_the_rust_firmware(error, reason):
     assert connect_failure(error, "mqtt.smartpot.app") == reason
 

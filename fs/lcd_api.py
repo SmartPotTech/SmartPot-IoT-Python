@@ -76,8 +76,7 @@ class LcdApi:
 
     def show_cursor(self):
         """Causes the cursor to be made visible."""
-        self.hal_write_command(self.LCD_ON_CTRL | self.LCD_ON_DISPLAY |
-                               self.LCD_ON_CURSOR)
+        self.hal_write_command(self.LCD_ON_CTRL | self.LCD_ON_DISPLAY | self.LCD_ON_CURSOR)
 
     def hide_cursor(self):
         """Causes the cursor to be hidden."""
@@ -85,13 +84,11 @@ class LcdApi:
 
     def blink_cursor_on(self):
         """Turns on the cursor, and makes it blink."""
-        self.hal_write_command(self.LCD_ON_CTRL | self.LCD_ON_DISPLAY |
-                               self.LCD_ON_CURSOR | self.LCD_ON_BLINK)
+        self.hal_write_command(self.LCD_ON_CTRL | self.LCD_ON_DISPLAY | self.LCD_ON_CURSOR | self.LCD_ON_BLINK)
 
     def blink_cursor_off(self):
         """Turns on the cursor, and makes it no blink (i.e. be solid)."""
-        self.hal_write_command(self.LCD_ON_CTRL | self.LCD_ON_DISPLAY |
-                               self.LCD_ON_CURSOR)
+        self.hal_write_command(self.LCD_ON_CTRL | self.LCD_ON_DISPLAY | self.LCD_ON_CURSOR)
 
     def display_on(self):
         """Turns on (i.e. unblanks) the LCD."""
@@ -125,7 +122,7 @@ class LcdApi:
         """
         self.cursor_x = cursor_x
         self.cursor_y = cursor_y
-        addr = cursor_x & 0x3f
+        addr = cursor_x & 0x3F
         if cursor_y & 1:
             addr += 0x40  # Las líneas 1 y 3 suman 0x40
         if cursor_y & 2:  # Las líneas 2 y 3 suman el número de columnas
@@ -136,7 +133,7 @@ class LcdApi:
         """Writes the indicated character to the LCD at the current cursor
         position, and advances the cursor by one position.
         """
-        if char == '\n':
+        if char == "\n":
             if self.implied_newline:
                 # self.implied_newline indica que avanzamos por salto automático de línea,
                 # por lo que si llega un salto explícito justo después se ignora.
@@ -149,7 +146,7 @@ class LcdApi:
         if self.cursor_x >= self.num_columns:
             self.cursor_x = 0
             self.cursor_y += 1
-            self.implied_newline = (char != '\n')
+            self.implied_newline = char != "\n"
         if self.cursor_y >= self.num_lines:
             self.cursor_y = 0
         self.move_to(self.cursor_x, self.cursor_y)
@@ -209,4 +206,5 @@ class LcdApi:
     def hal_sleep_us(self, usecs):
         """Sleep for some time (given in microseconds)."""
         time.sleep_us(
-            usecs)  # No forma parte de la biblioteca estándar de Python; las capas HAL específicas pueden sobrescribirlo
+            usecs
+        )  # No forma parte de la biblioteca estándar de Python; las capas HAL específicas pueden sobrescribirlo

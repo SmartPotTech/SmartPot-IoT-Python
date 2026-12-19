@@ -8,10 +8,12 @@ from utils import MonotonicClock
 
 
 def bank():
-    return ActuatorBank({
-        "WATER_PUMP": Actuator("Water pump", 19),
-        "UV_LIGHT": Actuator("UV light", 18),
-    })
+    return ActuatorBank(
+        {
+            "WATER_PUMP": Actuator("Water pump", 19),
+            "UV_LIGHT": Actuator("UV light", 18),
+        }
+    )
 
 
 class Link:
@@ -75,13 +77,15 @@ def device(client, screen=None, actuators=None, **options):
 
 def test_pump_without_duration_gets_the_safety_cap_but_uv_light_does_not():
     actuators = bank()
-    ok, message = actuators.execute({"id": "a", "actuator": "WATER_PUMP", "action": "ACTIVATE",
-                                     "durationSeconds": None}, 0)
+    ok, message = actuators.execute(
+        {"id": "a", "actuator": "WATER_PUMP", "action": "ACTIVATE", "durationSeconds": None}, 0
+    )
     assert ok and message == "Water pump turned on for 1 h (safety limit)"
     assert actuators.actuators["WATER_PUMP"].until == MAX_DURATION_SECONDS
 
-    ok, message = actuators.execute({"id": "b", "actuator": "UV_LIGHT", "action": "ACTIVATE",
-                                     "durationSeconds": None}, 0)
+    ok, message = actuators.execute(
+        {"id": "b", "actuator": "UV_LIGHT", "action": "ACTIVATE", "durationSeconds": None}, 0
+    )
     assert ok and message == "UV light turned on"
     assert actuators.actuators["UV_LIGHT"].until is None
 

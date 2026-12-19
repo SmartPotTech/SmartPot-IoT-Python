@@ -3,8 +3,17 @@
 import subprocess
 import sys
 
-COMMAND = [sys.executable, "-m", "mpremote", "connect", "port:rfc2217://localhost:4000",
-           "mount", "fs", "exec", "import main"]
+COMMAND = [
+    sys.executable,
+    "-m",
+    "mpremote",
+    "connect",
+    "port:rfc2217://localhost:4000",
+    "mount",
+    "fs",
+    "exec",
+    "import main",
+]
 
 if __name__ == "__main__":
     try:

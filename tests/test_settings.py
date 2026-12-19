@@ -28,6 +28,15 @@ def test_the_example_has_every_shared_block():
     loaded = settings.load(str(example))
     assert set(loaded) == {"WIFI", "SMARTPOT", "BROKER"}
     assert loaded["BROKER"]["CA_CRT"].startswith("-----BEGIN CERTIFICATE-----")
-    for key in ("crop_id", "device_key", "host", "port", "tls", "interval_seconds", "watchdog_seconds",
-                "active_low", "ntp_server"):
+    for key in (
+        "crop_id",
+        "device_key",
+        "host",
+        "port",
+        "tls",
+        "interval_seconds",
+        "watchdog_seconds",
+        "active_low",
+        "ntp_server",
+    ):
         assert key in loaded["SMARTPOT"], key

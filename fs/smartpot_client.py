@@ -54,23 +54,25 @@ def telemetry_payload(readings):
 
 def capabilities_payload():
     """Declara los sensores y actuadores que este firmware MicroPython tiene instalados."""
-    return json.dumps({
-        "schema": 1,
-        "device": {
-            "firmware": "smartpot-iot-python/2.0.0",
-            "hardware": "esp32-devkit-c-v4",
-            "telemetry": {"formats": ["json-v1"]},
-        },
-        "sensors": [
-            {"key": "temperature", "unit": "C", "resolution": 0.01, "range": [-20, 60]},
-            {"key": "humidity", "unit": "%", "resolution": 0.01, "range": [0, 100]},
-            {"key": "brightness", "unit": "lux", "resolution": 1, "range": [0, 2000]},
-            {"key": "ph", "unit": "pH", "resolution": 0.01, "range": [0, 14]},
-            {"key": "tds", "unit": "ppm", "resolution": 1, "range": [0, 3000]},
-            {"key": "soilMoisture", "unit": "%", "resolution": 0.01, "range": [0, 100]},
-        ],
-        "actuators": ["WATER_PUMP", "UV_LIGHT", "FAN"],
-    })
+    return json.dumps(
+        {
+            "schema": 1,
+            "device": {
+                "firmware": "smartpot-iot-python/2.0.0",
+                "hardware": "esp32-devkit-c-v4",
+                "telemetry": {"formats": ["json-v1"]},
+            },
+            "sensors": [
+                {"key": "temperature", "unit": "C", "resolution": 0.01, "range": [-20, 60]},
+                {"key": "humidity", "unit": "%", "resolution": 0.01, "range": [0, 100]},
+                {"key": "brightness", "unit": "lux", "resolution": 1, "range": [0, 2000]},
+                {"key": "ph", "unit": "pH", "resolution": 0.01, "range": [0, 14]},
+                {"key": "tds", "unit": "ppm", "resolution": 1, "range": [0, 3000]},
+                {"key": "soilMoisture", "unit": "%", "resolution": 0.01, "range": [0, 100]},
+            ],
+            "actuators": ["WATER_PUMP", "UV_LIGHT", "FAN"],
+        }
+    )
 
 
 # Rango de la API (`SmartPot-API`, validateDuration) y mensajes compartidos con el firmware Rust.
@@ -127,15 +129,22 @@ def validate_command(payload):
         return None, command_id, UNKNOWN_ACTION + action
     duration = command.get("durationSeconds")
     # Solo se admite None o un entero entre 1 y 3600; bool es subclase de int y se excluye.
-    if duration is not None and (isinstance(duration, bool) or not isinstance(duration, int)
-                                 or not MIN_DURATION_SECONDS <= duration <= MAX_DURATION_SECONDS):
+    if duration is not None and (
+        isinstance(duration, bool)
+        or not isinstance(duration, int)
+        or not MIN_DURATION_SECONDS <= duration <= MAX_DURATION_SECONDS
+    ):
         return None, command_id, INVALID_DURATION
-    return {
-        "id": command_id,
-        "actuator": actuator,
-        "action": action,
-        "durationSeconds": duration,
-    }, command_id, None
+    return (
+        {
+            "id": command_id,
+            "actuator": actuator,
+            "action": action,
+            "durationSeconds": duration,
+        },
+        command_id,
+        None,
+    )
 
 
 def parse_command(payload):
@@ -174,8 +183,13 @@ def tls_client(factory, client_id, host, options, ca_data):
 
     ca = ca_certificate(ca_data)
     try:
-        return factory(client_id, host, ssl=True, ssl_params={
-            "server_hostname": host, "cert_reqs": ssl.CERT_REQUIRED, "cadata": ca}, **options)
+        return factory(
+            client_id,
+            host,
+            ssl=True,
+            ssl_params={"server_hostname": host, "cert_reqs": ssl.CERT_REQUIRED, "cadata": ca},
+            **options,
+        )
     except TypeError:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.verify_mode = ssl.CERT_REQUIRED
@@ -205,7 +219,8 @@ def connect_failure(error, host):
     if isinstance(error, ValueError):
         # MicroPython informa con ValueError el motivo de mbedtls al rechazar el certificado del broker.
         return "could not verify the broker ({}): check the CA in config.json and the system clock".format(
-            str(error).strip())
+            str(error).strip()
+        )
     if is_tls_error(error):
         detail = str(error.args[1]) if len(error.args) > 1 else hex(error.args[0])
         if "CONN_EOF" in detail or "NET_" in detail:
@@ -253,8 +268,9 @@ class TimeoutSocket:
 
 
 class SmartPotClient:
-    def __init__(self, crop_id, device_key, host, port, use_tls, ca_data, on_command, client_factory=None,
-                 capabilities=None):
+    def __init__(
+        self, crop_id, device_key, host, port, use_tls, ca_data, on_command, client_factory=None, capabilities=None
+    ):
         self.crop_id = crop_id
         self.host = host
         self.use_tls = use_tls

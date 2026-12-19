@@ -50,8 +50,23 @@ class Supervisor:
 
 
 class Device:
-    def __init__(self, sensors, bank, lcd, client, link, interval_seconds, secure=True, report=None,
-                 reset=None, heap_report=None, clock=None, host="", backoff=None, wifi_backoff=None):
+    def __init__(
+        self,
+        sensors,
+        bank,
+        lcd,
+        client,
+        link,
+        interval_seconds,
+        secure=True,
+        report=None,
+        reset=None,
+        heap_report=None,
+        clock=None,
+        host="",
+        backoff=None,
+        wifi_backoff=None,
+    ):
         self.sensors = sensors
         self.bank = bank
         self.lcd = lcd

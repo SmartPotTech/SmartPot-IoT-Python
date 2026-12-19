@@ -82,9 +82,16 @@ def connect_wifi(link, lcd):
 def build_client(settings, lcd, on_command):
     """Without a valid CA the device key is never sent: the device keeps measuring offline."""
     try:
-        return SmartPotClient(settings["crop_id"], settings["device_key"], settings["host"], settings["port"],
-                              settings["tls"], CONFIG["BROKER"].get("CA_CRT"), on_command,
-                              capabilities=capabilities_payload())
+        return SmartPotClient(
+            settings["crop_id"],
+            settings["device_key"],
+            settings["host"],
+            settings["port"],
+            settings["tls"],
+            CONFIG["BROKER"].get("CA_CRT"),
+            on_command,
+            capabilities=capabilities_payload(),
+        )
     except (ValueError, OSError) as error:
         print("Cannot connect securely:", error)
         lcd.show_message("Check CA in", "config.json")
@@ -128,12 +135,15 @@ def main(bank):
     lcd = ResilientDisplay(lambda: LCDDisplay(scl_pin=16, sda_pin=17))
     lcd.show_message("Welcome to", "SmartPot ESP32")
     welcome_at = clock.now()
-    sensors = SensorHub(AtmosphereSensor(15), {
-        "brightness": LightSensor(34),
-        "ph": PHSensor(35),
-        "tds": TDSSensor(32),
-        "soilMoisture": SoilMoistureSensor(33),
-    })
+    sensors = SensorHub(
+        AtmosphereSensor(15),
+        {
+            "brightness": LightSensor(34),
+            "ph": PHSensor(35),
+            "tds": TDSSensor(32),
+            "soilMoisture": SoilMoistureSensor(33),
+        },
+    )
 
     # El Wi-Fi empieza a asociarse mientras se ve la bienvenida.
     link = Link()
@@ -152,9 +162,20 @@ def main(bank):
 
     client = build_client(settings, lcd, on_command)
     print("SMARTPOT-READY firmware={} reset={}".format(FIRMWARE, machine.reset_cause()))
-    device = Device(sensors, bank, lcd, client, link, settings.get("interval_seconds", 30), secure=settings["tls"],
-                    report=utils.print_table, reset=machine.reset, clock=keeper, host=settings["host"],
-                    heap_report=lambda: utils.heap_report(settings.get("heap_min_free")))
+    device = Device(
+        sensors,
+        bank,
+        lcd,
+        client,
+        link,
+        settings.get("interval_seconds", 30),
+        secure=settings["tls"],
+        report=utils.print_table,
+        reset=machine.reset,
+        clock=keeper,
+        host=settings["host"],
+        heap_report=lambda: utils.heap_report(settings.get("heap_min_free")),
+    )
     while True:
         try:
             device.step(clock.now())
@@ -168,11 +189,13 @@ def run():
     # Lo primero es dejar todas las salidas en bajo, antes de la pantalla o la red.
     active_low = CONFIG["SMARTPOT"].get("active_low", False)
     # GPIO5 es un pin de strapping: emite una señal PWM al arrancar; en hardware conviene un pull-down en el relé.
-    bank = ActuatorBank({
-        "WATER_PUMP": Actuator("Water pump", 19, active_low=active_low),
-        "UV_LIGHT": Actuator("UV light", 18, active_low=active_low),
-        "FAN": Actuator("Fan", 5, active_low=active_low),
-    })
+    bank = ActuatorBank(
+        {
+            "WATER_PUMP": Actuator("Water pump", 19, active_low=active_low),
+            "UV_LIGHT": Actuator("UV light", 18, active_low=active_low),
+            "FAN": Actuator("Fan", 5, active_low=active_low),
+        }
+    )
     try:
         main(bank)
     except KeyboardInterrupt:

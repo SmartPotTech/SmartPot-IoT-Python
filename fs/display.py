@@ -56,7 +56,7 @@ class LCDDisplay:
 
     def _fit(self, text):
         # Un texto más largo que la fila saltaría a otra línea del HD44780 (la 0 continúa en la 2).
-        return (text + " " * self.cols)[:self.cols]
+        return (text + " " * self.cols)[: self.cols]
 
     def show_readings(self, readings, states, online=False):
         pump = "P" if states.get("WATER_PUMP") else "-"
@@ -64,7 +64,7 @@ class LCDDisplay:
         fan = "F" if states.get("FAN") else "-"
         header = "T {}C H {}%".format(_number(readings, "temperature", 4, 1), _number(readings, "humidity", 3))
         rows = (
-            self._fit(header)[:self.cols - 1] + (ONLINE if online else OFFLINE),
+            self._fit(header)[: self.cols - 1] + (ONLINE if online else OFFLINE),
             self._fit("Light {} lux".format(_number(readings, "brightness", 5))),
             self._fit("Soil {}% pH {}".format(_number(readings, "soilMoisture", 3), _number(readings, "ph", 4, 1))),
             self._fit("TDS {}ppm [{}{}{}]".format(_number(readings, "tds", 4), pump, light, fan)),
