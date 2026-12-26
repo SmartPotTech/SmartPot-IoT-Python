@@ -68,17 +68,20 @@ def test_commands_without_an_id_are_always_executed():
     assert fan.on_calls == 2
 
 
-def test_the_cache_keeps_only_the_last_16_ids():
+def test_the_cache_keeps_at_least_32_ids_matching_emqx_inflight():
+    # EMQX fija max_inflight = 32; la caché local debe cubrir la misma ventana (H3).
+    assert COMMAND_CACHE_SIZE >= 32
     fan = CountingActuator()
     bank = ActuatorBank({"FAN": fan})
     for number in range(COMMAND_CACHE_SIZE):
         bank.execute({"id": "c{}".format(number), "actuator": "FAN", "action": "DEACTIVATE"}, 0)
     assert fan.off_calls == COMMAND_CACHE_SIZE
-    bank.execute({"id": "c16", "actuator": "FAN", "action": "DEACTIVATE"}, 0)
+    overflow_id = "c{}".format(COMMAND_CACHE_SIZE)
+    bank.execute({"id": overflow_id, "actuator": "FAN", "action": "DEACTIVATE"}, 0)
     assert fan.off_calls == COMMAND_CACHE_SIZE + 1
     # c0 ya salió de la ventana: se vuelve a ejecutar.
     bank.execute({"id": "c0", "actuator": "FAN", "action": "DEACTIVATE"}, 0)
     assert fan.off_calls == COMMAND_CACHE_SIZE + 2
-    # c16 sigue dentro de la ventana: no se repite.
-    bank.execute({"id": "c16", "actuator": "FAN", "action": "DEACTIVATE"}, 0)
+    # El comando recién añadido sigue dentro de la ventana: no se repite.
+    bank.execute({"id": overflow_id, "actuator": "FAN", "action": "DEACTIVATE"}, 0)
     assert fan.off_calls == COMMAND_CACHE_SIZE + 2

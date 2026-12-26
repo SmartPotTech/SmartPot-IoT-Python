@@ -1,6 +1,7 @@
 from machine import Pin
 
-COMMAND_CACHE_SIZE = 16
+# Alineado con max_inflight = 32 en SmartPot-Broker (EMQX) para evitar reejecución QoS 1 (H3).
+COMMAND_CACHE_SIZE = 32
 
 # Política de seguridad compartida con el firmware Rust: la bomba y el
 # humidificador nunca quedan encendidos sin límite ni sin supervisión.
